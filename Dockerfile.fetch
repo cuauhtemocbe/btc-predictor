@@ -6,15 +6,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     POETRY_VERSION=2.3.3 \
     POETRY_VIRTUALENVS_CREATE=false
 
-# Patch zlib, libzstd and openssl until the pinned base digest ships the fixes:
+# Patch zlib, libzstd, openssl and glibc until the pinned base digest ships the fixes:
 # the base has zlib1g 1:1.3.dfsg+really1.3.1-1+b1 (CVE-2026-76844, CVE-2026-85091,
-# fixed in +deb13u1), libzstd1 1.5.7+dfsg-1 (CVE-2026-124851, fixed in +deb13u1)
-# and libssl3t64, openssl and openssl-provider-legacy 3.5.7-1~deb13u3
-# (CVE-2026-107494, CVE-2026-124709, fixed in openssl 3.5.10-1~deb13u1).
+# fixed in +deb13u1), libzstd1 1.5.7+dfsg-1 (CVE-2026-124851, fixed in +deb13u1),
+# libssl3t64, openssl and openssl-provider-legacy 3.5.7-1~deb13u3
+# (CVE-2026-107494, CVE-2026-124709, fixed in openssl 3.5.10-1~deb13u1)
+# and libc6 and libc-bin 2.41-12+deb13u5 (CVE-2026-136270, fixed in
+# 2.41-12+deb13u6).
 # Remove this step after bumping the digest to an image that already includes
 # the fixes.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy && \
+    apt-get install -y --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy libc6 libc-bin && \
     rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir --upgrade pip==26.2.2 && \
