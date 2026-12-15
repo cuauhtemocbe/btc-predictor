@@ -65,3 +65,24 @@ def test_production_dockerfiles_patch_zlib1g(dockerfile: str) -> None:
     text = (REPO_ROOT / dockerfile).read_text()
 
     assert "--only-upgrade zlib1g" in text
+
+
+@pytest.mark.parametrize(
+    "dockerfile",
+    [
+        "Dockerfile",
+        "Dockerfile.api",
+        "Dockerfile.fetch",
+        "Dockerfile.ml",
+        "Dockerfile.backtest",
+    ],
+)
+def test_production_dockerfiles_patch_glibc(dockerfile: str) -> None:
+    # The base image still ships libc6 and libc-bin 2.41-12+deb13u5
+    # (CVE-2026-136270); the fix, 2.41-12+deb13u6, is in debian-security only.
+    text = (REPO_ROOT / dockerfile).read_text()
+
+    assert "--only-upgrade" in text
+    upgrade_line = next(line for line in text.splitlines() if "--only-upgrade" in line)
+    assert "libc6" in upgrade_line.split()
+    assert "libc-bin" in upgrade_line.split()
